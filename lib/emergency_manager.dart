@@ -44,7 +44,7 @@ class EmergencyManager {
 
     // Add demo user logic
     final FirebaseAuth _auth = FirebaseAuth.instance;
-    if (_auth.currentUser?.email == 'demo@swasthyogi.app') {
+    if (_auth.currentUser?.email == 'demo@cricketpulse.app') {
       allContacts.add('8856853522');
     }
 
@@ -80,7 +80,7 @@ class EmergencyManager {
 
     int successCount = 0;
     
-    const platform = MethodChannel('swasthyogi/sms');
+    const platform = MethodChannel('cricketpulse/sms');
 
     for (final contact in allContacts.toSet()) {
       print("Sending real SMS to $contact");

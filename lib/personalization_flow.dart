@@ -151,7 +151,7 @@ class _PersonalizationFlowState extends State<PersonalizationFlow> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Let's personalise Swasthyogi", style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18)),
+                  Text("Let's personalise CricketPulse", style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18)),
                   Text("Step $_currentStep of $_totalSteps", style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey)),
                 ],
               ),
@@ -318,7 +318,7 @@ class _PersonalizationFlowState extends State<PersonalizationFlow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _stepTitle("What's your main goal?"),
-        Text("Swasthyogi will personalise your recommendations around this.", style: GoogleFonts.outfit(color: Colors.grey)),
+        Text("CricketPulse will personalise your recommendations around this.", style: GoogleFonts.outfit(color: Colors.grey)),
         const SizedBox(height: 24),
         GridView.count(
           shrinkWrap: true,

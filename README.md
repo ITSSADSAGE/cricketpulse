@@ -1,142 +1,101 @@
-# 🏥 Swasthyogi: Rapid Crisis Response & Coordination
+# 🏏 CricketPulse: Real-Time Cricket Fan Intelligence & Engagement
 
 [![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
+[![Google Cloud Run](https://img.shields.io/badge/Google%20Cloud%20Run-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)](https://cloud.google.com/run)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75C2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://deepmind.google/technologies/gemini/)
-[![Security](https://img.shields.io/badge/Security-AES--256%20%7C%20Play%20Integrity-success?style=for-the-badge)](#-security--compliance)
 
-> **Swasthyogi** is a high-reliability, ultra-low latency crisis management platform architected to synchronize emergency response workflows within the decentralized hospitality ecosystem. It eliminates critical information silos by creating an intelligent, secure bridge between distressed guests, on-site personnel, and external first responders.
+> **CricketPulse** is a scalable, real-time cricket fan intelligence and engagement platform built for the **GDG Cloud Hackathon**. Originally architected as a medical-grade high-reliability crisis triage system (**SwasthYogi**), CricketPulse repurposes this low-latency engine to triage live cricket match incidents under stadium-scale bursty traffic, executing stateless AI commentator commentary and interactive fan polls within `< 200ms`.
 
 ---
 
 ## 📌 Table of Contents
-* [🚩 The Problem](#-the-problem)
-* [💡 The Solution](#-the-solution)
-* [🏗 Architecture & Ecosystem](#-architecture--ecosystem)
-* [🛡 Security & Compliance](#-security--compliance)
-* [🛠 Setup & Installation](#-setup--installation)
-* [🚀 Future Roadmap](#-future-roadmap)
+* [🏗️ The Triage-Architecture (Medical to Cricket Pivot)](#-the-triage-architecture-medical-to-cricket-pivot)
+* [💡 The CricketPulse Ecosystem](#-the-cricketpulse-ecosystem)
+* [🛡️ Cloud-Native Stateless Scale](#-cloud-native-stateless-scale)
+* [🛠️ Technical Stack Matrix](#-technical-stack-matrix)
+* [🚀 Google Cloud Infrastructure Setup](#-google-cloud-infrastructure-setup)
+* [🎨 Hackathon Polish & Design Language](#-hackathon-polish--design-language)
 
 ---
 
-## 🚩 The Problem
+## 🏗️ The Triage-Architecture (Medical to Cricket Pivot)
 
-Hospitality venues regularly face unpredictable emergencies where critical operational and medical data is severely fragmented. 
-* **Delayed Interventions:** Traditional internal hotel networks fail to quickly relay guest medical history, precise room locations, or real-time health statuses to first responders.
-* **The "Information Silo":** This communication fracture during the golden seconds of a crisis directly risks human lives.
+In medical emergency software, a **Triage Engine** must categorize incoming symptom files in real-time (HIGH, MODERATE, LOW risk) to allocate finite clinical resources and trigger alert channels immediately. 
 
----
-
-## 💡 The Solution
-
-Swasthyogi bridges the gap between distress and care by pre-synchronizing guest wellness profiles directly with hospitality infrastructure.
+In live sports entertainment, fan attention is extremely temporal and bursty. A dramatic wicket, a massive six, or a tense DRS review creates massive traffic spikes. To solve this, we adapted the **SwasthYogi Crisis Triage Engine** into the stateless **`MatchInsightEngine`** to process stadium-scale live events:
 
 ```text
-[Distressed Guest] ──( <200ms SOS )──> [Hotel On-Site Staff] ──> [First Responders]
-        │                                                                │
-        └───> [Gemini AI Engine: Active Multilingual First Aid] ─────────┘
-
+       [Live Pitch Telemetry / Commentary Input]
+                          │
+                          ▼
+            [MatchInsightEngine (Triage)]
+                          │
+     ┌────────────────────┼────────────────────┐
+     ▼ (HIGH Intensity)   ▼ (MODERATE)         ▼ (LOW)
+[Wickets, Sixes, DRS]  [Four, Milestone]     [Single, Dot]
+     │                    │                    │
+     ▼                    ▼                    ▼
+[Google Cloud Run]     [Stadium Map Deals]  [Quiet Sync]
+[Gemini 2.5 Flash]     [Sentiment Chart]    [Local Cache]
+[Live Fan Polls]       [Amenities Finder]   [Scorecard]
 ```
 
-* **⚡ Instant SOS Protocols:** User-triggered emergency signals achieving an end-to-end synchronization latency of **< 200ms**.
-* **📍 Precision Asset Tracking:** Automatically binds active SOS alerts to precise Room Numbers, Floors, and Hotel Wings for instant zero-loss localization.
-* **🤖 Active AI Guidance:** Deploys immediate, context-aware, multi-lingual first-aid instructions via Gemini AI to bystanders while emergency services are en route.
-* **🔑 Verified Access Controls:** Implements zero-knowledge, password-based cryptographic protocols to securely unlock and share sensitive medical profiles exclusively with verified responders.
+### Adapting Clinical Logic to the Cricket Field:
+* **🚨 HIGH Intensity (Triage: Wickets, Sixes, DRS, Close Finishes):** Triggers immediate, low-latency Firebase notification pipelines, pushes stadium screen flashes, and invokes Gemini 2.5 Flash to synthesize tactical analysis and live opinion polls (e.g., "Will the DRS stay Out or change to Not Out?").
+* **⚡ MODERATE Intensity (Triage: Fours, Milestones, Crowd Roars):** Initiates active stadium facility map recommendations, food stand discounts, and updates the fan emotional sentiment tracker.
+* **💤 LOW Intensity (Triage: Singles, Dot Balls, Normal Play):** Executes silent Firestore background syncs to conserve network bandwidth.
 
 ---
 
-## 🏗 Architecture & Ecosystem
+## 💡 The CricketPulse Ecosystem
 
-### Tech Stack Matrix
-
-| Layer | Technology | Role |
-| --- | --- | --- |
-| **Frontend UI/UX** | **Flutter** | Cross-platform client-side performance, responsive state management. |
-| **Backend / Cloud** | **Firebase Suite** | Real-time synchronization via Firestore, Authentication, App Check protection. |
-| **Cognitive Intelligence** | **Google Gemini Pro** | On-demand symptom triaging and automated active medical guidance. |
-| **Core Engineering** | **Google Antigravity** | Advanced Agentic AI-driven system engineering and prompt orchestration. |
-
-### System Data Flow
-
-```
- ┌────────────────┐       ⚡ <200ms Sync       ┌─────────────────────┐
- │  Flutter Client│ ─────────────────────────> │ Firestore Database │
- └────────────────┘                            └─────────────────────┘
-         │                                                ▲
-         ▼ (Symptom Text / Context)                       │ (Structured JSON)
- ┌────────────────┐                                       │
- │   Gemini Pro   │ ──────────────────────────────────────┘
- └────────────────┘
-
-```
+We rebranded and refactored the entire user experience into a stadium-themed dark mode aesthetic:
+* **🏟️ Live Match Incident Room (adapted from Crisis Coordination):** Tracks key moments with second-by-second telemetry updates.
+* **📈 Fan Vitals & Sentiment Tracker (adapted from Vitals Screen):** Visualizes live crowd cheering decibels (dB), match momentum, and real-time win probability charts.
+* **🧘 Pre-Over Tension Breathing (adapted from Breathing Screen):** Interactive deep-breathing module to help fans calm down during high-pressure last-over close finishes!
+* **🎒 Stadium Fan Kit (adapted from Medication Kit):** Digital arsenal of stadium cheers, trivia collections, and merchandise codes.
+* **🗺️ Stadium Facility Finder (adapted from Nearby Services):** Locates stadium gates, restaurants, rest zones, and first aid booths using interactive maps.
+* **🎙️ Voice Match Diary (adapted from Journal Manager):** Features real-time voice-to-text recording, allowing fans to capture memories and commentate in their own voice.
 
 ---
 
-## 🛡 Security & Compliance
+## 🛡️ Cloud-Native Stateless Scale
 
-Given the critical nature of emergency data, Swasthyogi enforces a hardened security posture:
+Instead of heavy local processing, the **`MatchInsightEngine`** is fully stateless and built for containerized deployment on **Google Cloud Run**.
 
-* **Data-at-Rest Encryption:** Local client-side caches are secured utilizing **AES-256** encryption models.
-* **Device Attestation:** Protected via **Google Play Integrity** and **Firebase App Check** to completely eliminate reverse-engineering vectors and API scraping.
-* **Access Isolation:** PII (Personally Identifiable Information) and medical datasets remain encrypted on Firestore and are only un-hashed via explicit, event-driven user consent or emergency credential handshake.
-
----
-
-## 🛠 Setup & Installation
-
-### Prerequisites
-
-* Flutter SDK (Latest Stable Version)
-* Android Studio / Xcode
-* Firebase Project Instance
-
-### Implementation Steps
-
-1. **Clone the Repository**
-```bash
-git clone [https://github.com/your-repo/swasthyogi.git](https://github.com/your-repo/swasthyogi.git)
-cd swasthyogi
-
-```
-
-
-2. **Configure Cloud Services**
-Place your generated `google-services.json` config file inside the appropriate application directory:
-```text
-android/app/google-services.json
-
-```
-
-
-*(Note: This file is explicitly omitted from version control for system security.)*
-3. **Inject Environment Variables**
-Create a `.env` file in the project root directory and add your secret credentials:
-```env
-GEMINI_API_KEY=your_production_level_gemini_api_key_here
-
-```
-
-
-4. **Compile and Run**
-Fetch the necessary Pubspec dependencies and launch the application profile:
-```bash
-flutter pub get
-flutter run
-
-```
-
-
+1. **Infinite Scale:** Under massive stadium-wide traffic spikes, Cloud Run scales container instances from 0 to 1000+ dynamically.
+2. **Vertex AI Integration:** Communicates directly with **Gemini 2.5 Flash** using Google's native Generative AI SDK, achieving extremely fast commentary generation.
+3. **Firestore Single Source of Truth (SSOT):** Firestore synchronizes match events, crowd sentiment, and fan diaries directly across all connected devices in real-time, eliminating local caching anomalies.
 
 ---
 
-## 🚀 Future Roadmap
+## 🛠️ Technical Stack Matrix
 
-* **🌐 Public Service Integration (PSAPs):** Developing native webhooks to securely route data directly into municipal Police and Fire Dispatch systems for fully automated city-level emergency routing.
-* **📡 Smart-Room IoT Integration:** Utilizing localized sensor grids to detect un-notified physical anomalies, such as sudden falls, smoke escalation, or unauthorized entries.
-* **📈 Predictive Diagnostic AI:** Evaluating longitudinal wellness trends over extended stays to identify and anticipate silent medical emergencies before acute symptoms manifest.
+| Layer | Medical-Grade (SwasthYogi) | Cloud-Native Rebrand (CricketPulse) | Role in Architecture |
+| :--- | :--- | :--- | :--- |
+| **Client Frontend** | Flutter App | **Rebranded Flutter App** | Ultra-responsive cross-platform mobile client. |
+| **Stateful DB** | Local SQLite Cache | **Firebase Firestore** | Real-time Multiplayer Sync & Single Source of Truth. |
+| **Orchestration** | Local Processing | **Google Cloud Run (Node.js)** | Stateless microservice hosting `MatchInsightEngine`. |
+| **AI Insights** | Gemini Pro | **Gemini 2.5 Flash** | Dynamic commentary & opinion poll generator. |
+| **Security Layer** | Play Integrity | **Firebase App Check** | Hardened security API protection. |
 
 ---
 
-*Built for the Rapid Crisis Response Challenge | Bridging the gap between distress and care.*
+## 🚀 Google Cloud Infrastructure Setup
 
-```
+For quick cloud setup and container deployment commands, please refer to the comprehensive guide:
+📄 **[google-cloud-setup.md](google-cloud-setup.md)**
+
+---
+
+## 🎨 Hackathon Polish & Design Language
+
+CricketPulse features a stadium-at-night premium visual theme:
+* **Stadium Turf Green** (`#10B981`): Replaces generic medical blue.
+* **Floodlight Cyan** (`#06B6D4`): Accent color representing live AI and technology features.
+* **Stadium Gold** (`#F59E0B`): Highlights high-intensity wickets and match-turning boundaries.
+* **Deep Stadium Sky Navy** (`#020617`): Premium background for a true dark-mode stadium experience.
+
+---
+*Built for the GDG Cloud Hackathon | Repurposing High-Reliability Triage for Stadium-Scale Fan Engagement.*

@@ -15,7 +15,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   bool get isHindi => widget.language == "हिंदी" || widget.language == "Hindi";
   bool get isMarathi => widget.language == "मराठी" || widget.language == "Marathi";
-  bool get isDemoUser => FirebaseAuth.instance.currentUser?.email == 'demo@swasthyogi.app';
+  bool get isDemoUser => FirebaseAuth.instance.currentUser?.email == 'demo@cricketpulse.app';
 
   @override
   Widget build(BuildContext context) {

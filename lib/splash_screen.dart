@@ -117,7 +117,7 @@ class _SplashScreenState extends State<SplashScreen> {
             
             // App Name
              Text(
-              "Swasthyogi",
+              "CricketPulse",
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,

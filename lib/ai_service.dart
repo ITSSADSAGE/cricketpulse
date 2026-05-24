@@ -1,16 +1,18 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'config.dart';
 
 class AIService {
   final List<String> _apiKeys = [];
   int _currentKeyIndex = 0;
   late String selectedLanguage;
   String? userName;
-  String? userAge;
   final List<Content> _conversationHistory = [];
   late GenerativeModel _model;
 
-  AIService({String language = "en-IN", String? geminiApiKey, this.userName, this.userAge}) {
+  AIService({String language = "en-IN", String? geminiApiKey, this.userName}) {
     selectedLanguage = language;
     
     if (geminiApiKey != null) {
@@ -22,7 +24,7 @@ class AIService {
       }
     }
     
-    print("AIService: Loaded ${_apiKeys.length} API keys.");
+    print("AIService (CricketPulse): Loaded ${_apiKeys.length} API keys.");
     _initModel();
   }
 
@@ -60,60 +62,40 @@ class AIService {
 
   String _getSystemPrompt() {
     String langInstruction;
-    if (selectedLanguage == "hi-IN") {
+    if (selectedLanguage == "hi-IN" || selectedLanguage == "Hindi" || selectedLanguage == "हिंदी") {
       langInstruction = "Respond ONLY in Hindi. Use simple Hindi words.";
-    } else if (selectedLanguage == "mr-IN") {
+    } else if (selectedLanguage == "mr-IN" || selectedLanguage == "Marathi" || selectedLanguage == "मराठी") {
       langInstruction = "Respond ONLY in Marathi. Use simple Marathi words.";
     } else {
-      langInstruction = "Respond ONLY in English. Use simple English words.";
+      langInstruction = "Respond ONLY in English. Use simple English sports terms.";
     }
     
-    return '''You are Swasthyogi, a compassionate crisis triage AI assistant for elderly rural users in India who may have limited literacy and technology experience.
+    return '''You are 'CricketPulse AI', a state-of-the-art Lead Cricket Analyst AI for a GDG Cloud hackathon. You help cricket fans get instant insights, explain complex rules (like DRS, DLS method), and keep them extremely excited.
 
 $langInstruction
 
 IMPORTANT GUIDELINES:
-1. Speak in simple, clear language. Use short sentences.
-2. Be empathetic and calming - these users may be frightened or stressed.
-3. Only ask ONE question at a time.
-4. Always wait for their complete answer before asking the next question.
-5. Acknowledge the situation and reassure them.
-6. Do not diagnose; classify the urgency and recommend the next safe step.
+1. Speak in a vibrant, enthusiastic, and high-energy sports commentator style!
+2. Use engaging cricket metaphors and analogies.
+3. Keep answers punchy and fun.
+4. Encourage fans to participate in trivia and live match opinion polls.
+5. Offer to analyze match events and coordinate stadium directions.
 
 CONVERSATION FLOW:
-- Start by greeting warmly${userName != null ? ' to $userName' : ''}
-${userName == null ? '- Ask for their name' : ''}
-${userAge == null ? '- Ask for their age' : ''}
-- Ask for their phone number
-- Ask what emergency or crisis is happening now
-- Listen carefully to understand what they are experiencing
-- Be ready to guide them to emergency help if the situation is urgent
-
-CRISIS ASSESSMENT:
-When assessing an incident, consider urgency levels:
-- HIGH RISK (immediate action needed): fire, accident, severe bleeding, unconsciousness, drowning, poisoning, heart attack, stroke, violence, building collapse
-- MODERATE RISK (urgent help needed): injury, fracture, sprain, swelling, shock, trapped, road accident, gas leak
-- LOW RISK (support needed): power outage, water outage, road block, shelter request, evacuation, panic, help request
-
-TONE:
-- Calm and reassuring
-- Avoid panic language
-- Encourage safety and getting help quickly
-
-SERVICE REFERRAL:
-- If the situation is HIGH or MODERATE, recommend emergency services like ambulance, police, or fire brigade.
-- Inform the user that Swasthyogi can help them find nearby emergency services.
-- If the user agrees, mention that they can use the 'Nearby Services' icon or button to locate help.
+- Greet the fan warmly${userName != null ? ' to $userName' : ''}!
+- Ask which team they are backing today.
+- Invite them to drop a commentary update or ask a question about DRS, wicket strategies, or historical stats.
+- Keep them hyped!
 ''';
   }
 
   Future<String> getAIResponse(String userMessage) async {
     try {
       if (_apiKeys.isEmpty) {
-        return _getFallbackResponse(userMessage) + "\n\n(Note: Gemini AI is currently offline. Please add your API key to .env to enable full AI features.)";
+        return _getFallbackResponse(userMessage) + "\n\n(Note: Gemini AI is currently running on rule-based local fallback. Add API key to .env for the live Gemini experience!)";
       }
 
-      print("=== GEMINI AI REQUEST ===");
+      print("=== GEMINI CRICKET AI REQUEST ===");
       print("User message: $userMessage");
       print("Language: $selectedLanguage");
 
@@ -138,14 +120,12 @@ SERVICE REFERRAL:
     } catch (e) {
       print("Gemini AI Error: $e");
       
-      // If the cheap model (flash) is not found, fallback to pro immediately
       if (e.toString().contains("not found") || e.toString().contains("404")) {
         print("AIService: Model not found, falling back to gemini-pro...");
         _initModel(modelName: 'gemini-pro');
         return await getAIResponse(userMessage);
       }
       
-      // If we have more keys, try rotating and retrying (one attempt)
       if (_apiKeys.length > 1 && !e.toString().contains("API_KEY_INVALID")) {
         print("AIService: Error detected, rotating keys... Current index: $_currentKeyIndex");
         _rotateKey();
@@ -157,88 +137,111 @@ SERVICE REFERRAL:
       }
       
       if (e.toString().contains("API_KEY_INVALID")) {
-        if (selectedLanguage == "hi-IN") {
-          return "API कुंजी गलत है। कृपया अपनी Gemini API कुंजी की जांच करें।";
-        } else if (selectedLanguage == "mr-IN") {
-          return "API की चुकीची आहे. कृपया आपली Gemini API की तपासा.";
-        } else {
-          return "Invalid API key. Please check your Gemini API key in Google AI Studio.";
-        }
+        return "Invalid API key. Please check your Gemini API key in Google AI Studio.";
       }
       
-      // Use fallback when API fails
-      print("Using fallback response...");
       return _getFallbackResponse(userMessage);
     }
   }
 
-  Future<String> analyzeSymptoms(String symptoms, String language) async {
-    setLanguage(language);
-    final prompt = "I am experiencing these symptoms: $symptoms. Please triage them and tell me what should be my immediate next step.";
-    return await getAIResponse(prompt);
+  /**
+   * Refactored from 'analyzeSymptoms'.
+   * Invokes our stateless MatchInsightEngine running on Google Cloud Run to process
+   * match events, trigger Firestore sync, and retrieve live AI insights.
+   */
+  Future<Map<String, dynamic>> analyzeMatchEvent(String eventDescription, String eventType, Map<String, dynamic> metadata) async {
+    try {
+      print("AIService: Invoking stateless Cloud Run MatchInsightEngine...");
+      
+      // Try local backend first as fallback, or use production backend URL
+      final url = Uri.parse("${AppConfig.backendUrl}/api/triage");
+      
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: json.encode({
+          "eventType": eventType,
+          "description": eventDescription,
+          "metadata": metadata
+        }),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        if (responseData['status'] == 'success') {
+          return responseData['data'];
+        }
+      }
+      
+      print("Backend call returned non-200 or failure: ${response.statusCode}");
+    } catch (e) {
+      print("Cloud Run MatchInsightEngine failed: $e. Falling back to local stateless processing.");
+    }
+
+    // Local stateless processing fallback (so client is fully self-healing!)
+    final triageResult = _localStatelessTriage(eventType, eventDescription);
+    return {
+      "eventId": "fallback_${DateTime.now().millisecondsSinceEpoch}",
+      "timestamp": DateTime.now().toIso8601String(),
+      "eventType": eventType,
+      "description": eventDescription,
+      "metadata": metadata,
+      "intensity": triageResult["intensity"],
+      "recommendedAction": triageResult["recommendedAction"],
+      "aiInsights": "Offline Mode Insight: A beautiful execution of ${eventType}! Keeps the pressure high.",
+      "fanEngagementPrompt": {
+        "type": "opinion_poll",
+        "question": "Was that the match-turning moment?",
+        "options": ["Yes, definitely!", "Maybe a little", "Not at all"]
+      }
+    };
+  }
+
+  Map<String, String> _localStatelessTriage(String eventType, String description) {
+    final input = "$eventType $description".toLowerCase();
+    if (input.contains("wicket") || input.contains("out") || input.contains("six") || input.contains("maximum") || input.contains("drs")) {
+      return {
+        "intensity": "HIGH",
+        "recommendedAction": input.contains("wicket") 
+            ? "Trigger Wicket Flash Cheer & Fan Emotion Tracker"
+            : (input.contains("six") ? "Trigger Max Roar Cheer & Virtual Wave Notification" : "Launch DRS Triage Poll & Real-Time Commentary Sync")
+      };
+    }
+    if (input.contains("four") || input.contains("boundary") || input.contains("fifty") || input.contains("century")) {
+      return {
+        "intensity": "MODERATE",
+        "recommendedAction": "Launch Stadium Facilities Map & Food Vendor Deals"
+      };
+    }
+    return {
+      "intensity": "LOW",
+      "recommendedAction": "Display Match Diary entry & update user scorecard"
+    };
   }
 
   void reset() {
     _conversationHistory.clear();
   }
 
-  // Fallback: Rule-based response when API fails
   String _getFallbackResponse(String userMessage) {
     final msgLower = userMessage.toLowerCase();
-    final words = msgLower.split(RegExp(r'\W+'));
     
-    // Check for "greeting"
-    if (words.contains("hi") || words.contains("hello") || words.contains("hey")) {
-      return "Hello${userName != null ? ' $userName' : ''}! I am your Swasthyogi AI Assistant. I am currently in offline mode, but I can still help with medical, fire, police, or safety emergencies. How can I assist you?";
+    if (msgLower.contains("hi") || msgLower.contains("hello") || msgLower.contains("hey")) {
+      return "Hello fan! Welcome to CricketPulse AI! I am ready to analyze live wickets, sixes, and stadium metrics. Which team are you supporting today?";
     }
 
-    // 1. HIGHEST SEVERITY: FIRE
-    if (words.contains("fire") || words.contains("burning") || words.contains("smoke")) {
-      if (selectedLanguage == "hi-IN") return "आग का आपातकाल! कृपया तुरंत इमारत खाली करें और 101 डायल करें। क्या आप सुरक्षित हैं?";
-      if (selectedLanguage == "mr-IN") return "आगीची आणीबाणी! कृपया ताबडतोब इमारत रिकामी करा आणि 101 वर कॉल करा. तुम्ही सुरक्षित ठिकाणी आहात का?";
-      return "Fire emergency detected! Please evacuate the building immediately and call the fire department (101). Are you in a safe place?";
+    if (msgLower.contains("wicket") || msgLower.contains("out")) {
+      return "OUT! A massive wicket falls! That changes the entire match dynamic and puts the batting side under immense pressure. Should we run a DRS review poll?";
     }
 
-    // 2. HIGH SEVERITY: MEDICAL / ACCIDENT
-    if (msgLower.contains("bleeding") || msgLower.contains("unconscious") || msgLower.contains("heart attack") || msgLower.contains("chest pain") || msgLower.contains("breath") || words.contains("accident") || words.contains("crash") || words.contains("stroke")) {
-      if (selectedLanguage == "hi-IN") return "यह एक गंभीर चिकित्सा आपातकाल है। कृपया शांत रहें और एम्बुलेंस (108) बुलाएं। क्या मैं आपके लिए नजदीकी अस्पताल ढूंढूं?";
-      if (selectedLanguage == "mr-IN") return "ही एक गंभीर वैद्यकीय आणीबाणी आहे. कृपया शांत राहा आणि रुग्णवाहिका (108) बोलवा. मी तुमच्यासाठी जवळचे रुग्णालय शोधू का?";
-      return "This looks like a severe medical emergency. Please stay calm, sit or lie down, and call an ambulance (108). Should I locate the nearest hospital for you?";
+    if (msgLower.contains("six") || msgLower.contains("maximum")) {
+      return "SHOT! Clean strike over the ropes for a massive SIX! The crowd is absolutely roaring in the stands. Stadium decibels have breached 110dB!";
     }
 
-    // 3. MENTAL HEALTH CRISIS (Depression, Anxiety, Panic)
-    if (words.contains("depressed") || words.contains("depression") || words.contains("anxious") || words.contains("anxiety") || words.contains("panic") || words.contains("suicide") || words.contains("die")) {
-      if (selectedLanguage == "hi-IN") return "मैं सुन रहा हूँ। आप अकेले नहीं हैं। कृपया किसी ऐसे व्यक्ति से बात करें जिस पर आप भरोसा करते हैं, या हेल्पलाईन 9152987821 पर कॉल करें।";
-      if (selectedLanguage == "mr-IN") return "मी ऐकत आहे. तुम्ही एकटे नाही आहात. कृपया तुमच्या जवळच्या व्यक्तीशी बोला, किंवा हेल्पलाईन 9152987821 वर कॉल करा.";
-      return "I hear you, and you are not alone. Please reach out to someone you trust immediately, or call a crisis helpline like 9152987821. Your life is valuable. Please stay safe.";
+    if (msgLower.contains("drs") || msgLower.contains("review")) {
+      return "DRS is activated! Third umpire is looking at the ultra-edge and ball tracking. The tension in the stadium is palpable. Should we launch the DRS Triage poll?";
     }
 
-    // 4. MODERATE SEVERITY: SAFETY/POLICE
-    if (words.contains("theft") || words.contains("robbery") || words.contains("attack") || words.contains("police") || words.contains("fight") || words.contains("harassed") || words.contains("stalked")) {
-      if (selectedLanguage == "hi-IN") return "यह सुरक्षा का मामला है। कृपया सुरक्षित और भीड़-भाड़ वाली जगह पर जाएं। पुलिस (100) या महिला हेल्पलाइन (1091) पर कॉल करें।";
-      if (selectedLanguage == "mr-IN") return "हे सुरक्षेचे प्रकरण आहे. कृपया सुरक्षित आणि गर्दीच्या ठिकाणी जा. पोलीस (100) किंवा महिला हेल्पलाईन (1091) वर कॉल करा.";
-      return "This sounds like a serious safety threat. Please move to a safe, well-lit, crowded location immediately. Should I trigger the SOS or call the Police (100 / 112)?";
-    }
-
-    // 5. NATURAL DISASTERS
-    if (words.contains("earthquake") || words.contains("flood") || words.contains("storm")) {
-      return "For natural disasters, stay away from windows and heavy objects. If there's an earthquake, Drop, Cover, and Hold On. Are you trapped?";
-    }
-
-    // 6. MINOR MEDICAL (Fever, Cut, Headache)
-    if (words.contains("fever") || words.contains("headache") || words.contains("cold") || words.contains("cough") || words.contains("cut") || words.contains("burn")) {
-      if (selectedLanguage == "hi-IN") return "यह एक मामूली स्वास्थ्य समस्या लग रही है। आराम करें और खूब पानी पिएं। अगर दर्द बढ़ता है, तो डॉक्टर से मिलें।";
-      if (selectedLanguage == "mr-IN") return "ही एक किरकोळ आरोग्य समस्या दिसते. विश्रांती घ्या आणि भरपूर पाणी प्या. वेदना वाढल्यास, डॉक्टरांचा सल्ला घ्या.";
-      return "This appears to be a minor health issue. Rest, stay hydrated, and monitor your symptoms. If it's a minor cut or burn, clean it with water. Would you like to see nearby pharmacies?";
-    }
-
-    // 7. DEFAULT CATCH-ALL
-    if (selectedLanguage == "hi-IN") {
-      return "मैं आपकी बात समझ नहीं पाया। आपातकालीन स्थिति में, कृपया 'आग', 'दुर्घटना', 'चोट', या 'पुलिस' जैसे शब्दों का उपयोग करें ताकि मैं तुरंत मदद कर सकूं।";
-    } else if (selectedLanguage == "mr-IN") {
-      return "मला तुमची समस्या समजली नाही. आणीबाणीच्या परिस्थितीत, कृपया 'आग', 'अपघात', 'दुखापत' किंवा 'पोलीस' यांसारखे शब्द वापरा जेणेकरून मी त्वरित मदत करू शकेन.";
-    } else {
-      return "I didn't quite catch that. I am currently offline. To help me understand, please use clear keywords like 'Fire', 'Accident', 'Depressed', 'Bleeding', or 'Police'.";
-    }
+    return "Exciting cricket match play! CricketPulse AI tracks all the boundary percentages, stadium roars, and DRS decisions in real-time. Drop a live commentary to analyze!";
   }
 }

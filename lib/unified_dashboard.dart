@@ -65,7 +65,7 @@ class _UnifiedDashboardState extends State<UnifiedDashboard> {
 
   Future<void> _loadInitialData() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user != null && user.email == 'demo@swasthyogi.app') {
+    if (user != null && user.email == 'demo@cricketpulse.app') {
       // Load Demo Data for presentation
       setState(() {
         stressLevel = 0.45;
@@ -129,7 +129,7 @@ class _UnifiedDashboardState extends State<UnifiedDashboard> {
     return Scaffold(
       drawer: _buildSidebar(context),
       appBar: AppBar(
-        title: const Text("Swasthyogi Dashboard"),
+        title: const Text("CricketPulse Dashboard"),
         actions: [
           StreamBuilder<NetworkSpeed>(
             stream: NetworkService.onSpeedChanged,
@@ -348,7 +348,7 @@ class _UnifiedDashboardState extends State<UnifiedDashboard> {
                   child: const Icon(Icons.health_and_safety, color: Colors.white),
                 ),
                 const SizedBox(width: 12),
-                Text("Swasthyogi", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
+                Text("CricketPulse", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
               ],
             ),
           ),

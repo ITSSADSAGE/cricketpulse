@@ -147,7 +147,7 @@ class _LandingScreenState extends State<LandingScreen>
 
                       // App name
                       Text(
-                        "Swasthyogi",
+                        "CricketPulse",
                         style: GoogleFonts.outfit(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,

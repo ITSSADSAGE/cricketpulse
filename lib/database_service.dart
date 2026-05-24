@@ -1,30 +1,32 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'journal_manager.dart';
+import 'match_event_model.dart';
 
 class DatabaseService {
   static final FirebaseFirestore _db = FirebaseFirestore.instance;
   static final FirebaseAuth _auth = FirebaseAuth.instance;
 
   /// Initializes Firestore with offline persistence enabled.
-  /// (This happens by default on Android/iOS, but good to configure explicitly if needed).
   static Future<void> initialize() async {
     _db.settings = const Settings(
       persistenceEnabled: true,
       cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
     );
+    print("DatabaseService: Firestore persistence initialized.");
   }
 
   // Helper to get the current user ID
   static String? get _userId => _auth.currentUser?.uid;
 
   /// --------------------------------------------------------------------------
-  /// 1. USER PROFILE DATA
+  /// 1. USER PROFILE DATA (Favorite Team, Seat Number, etc.)
   /// --------------------------------------------------------------------------
   static Future<void> saveUserProfile(Map<String, dynamic> data) async {
     if (_userId == null) return;
     try {
       await _db.collection('users').doc(_userId).set(data, SetOptions(merge: true));
+      print("DatabaseService: Saved user profile to Firestore.");
     } catch (e) {
       print("Error saving profile to Firestore: $e");
     }
@@ -42,41 +44,45 @@ class DatabaseService {
   }
 
   /// --------------------------------------------------------------------------
-  /// 2. EMERGENCY LOGS & INCIDENTS
+  /// 2. MATCH EVENTS & FAN INTELLIGENCE
   /// --------------------------------------------------------------------------
-  static Future<void> logEmergencyIncident(Map<String, dynamic> incidentData) async {
+  static Future<void> logMatchEvent(MatchEventModel event) async {
     if (_userId == null) return;
     try {
-      // Add timestamp if not exists
-      incidentData['timestamp'] ??= FieldValue.serverTimestamp();
+      final eventData = event.toJson();
+      eventData['syncedBy'] = _userId;
+      eventData['timestamp'] ??= FieldValue.serverTimestamp();
+      
+      // Store globally for live stadium sync, and also under the user's log
+      await _db.collection('match_events').doc(event.eventId).set(eventData);
       
       await _db
           .collection('users')
           .doc(_userId)
-          .collection('emergency_logs')
-          .add(incidentData);
+          .collection('my_match_events')
+          .doc(event.eventId)
+          .set(eventData);
+          
+      print("DatabaseService: Logged match event ${event.eventId} to Firestore.");
     } catch (e) {
-      print("Error logging emergency to Firestore: $e");
+      print("Error logging match event to Firestore: $e");
     }
   }
 
-  static Stream<QuerySnapshot> streamEmergencyLogs() {
-    if (_userId == null) return const Stream.empty();
+  static Stream<QuerySnapshot> streamMatchEvents() {
     return _db
-        .collection('users')
-        .doc(_userId)
-        .collection('emergency_logs')
+        .collection('match_events')
         .orderBy('timestamp', descending: true)
+        .limit(20)
         .snapshots();
   }
 
   /// --------------------------------------------------------------------------
-  /// 3. JOURNAL ENTRIES
+  /// 3. MATCH DIARY / JOURNAL ENTRIES
   /// --------------------------------------------------------------------------
   static Future<void> syncJournalEntry(JournalEntry entry) async {
     if (_userId == null) return;
     try {
-      // Use timestamp as ID
       await _db
           .collection('users')
           .doc(_userId)
@@ -85,8 +91,9 @@ class DatabaseService {
           .set({
             'content': entry.content,
             'timestamp': entry.timestamp,
-            'type': entry.type,
+            'type': entry.type, // e.g., 'cricket_cheer', 'drs_commentary', 'stadium_memory'
           });
+      print("DatabaseService: Synced fan diary entry ${entry.timestamp} to Firestore.");
     } catch (e) {
       print("Error syncing journal to Firestore: $e");
     }

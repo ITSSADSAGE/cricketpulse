@@ -69,7 +69,7 @@ class EmergencyService {
         final response = await http.post(
           Uri.parse(mirror),
           headers: {
-            'User-Agent': 'SwasthyogiApp/1.0 (https://swasthyogi.app; contact@swasthyogi.app)',
+            'User-Agent': 'CricketPulseApp/1.0 (https://cricketpulse.app; contact@cricketpulse.app)',
           },
           body: query,
         ).timeout(const Duration(seconds: 15));
