@@ -19,7 +19,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   @override
   void initState() {
     super.initState();
-    _addBotMessage("Hello! I am your Swasthyogi AI Assistant. How can I help you with your health or safety today?");
+    _addBotMessage("Welcome to CricketPulse Live Fan Intelligence! Ask me about tactical analysis, DRS predictions, sixes telemetry, or live crowd sentiment!");
   }
 
   void _addBotMessage(String text) {
@@ -63,7 +63,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("AI Assistant"),
+        title: const Text("CricketPulse AI Analyst"),
         centerTitle: true,
         elevation: 0,
         bottom: PreferredSize(
@@ -83,7 +83,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  _aiService.isOnline ? "Connected to Gemini AI" : "Offline Assistant Mode",
+                  _aiService.isOnline ? "Connected to Gemini 2.5 Flash" : "Offline Assistant Mode",
                   style: TextStyle(
                     fontSize: 10,
                     color: isDark ? Colors.white70 : Colors.black54,
@@ -120,6 +120,22 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
   Widget _buildChatBubble(String text, bool isBot, bool isDark) {
+    final isWicket = text.toLowerCase().contains("wicket") || text.toLowerCase().contains("out") || text.toLowerCase().contains("drs");
+    final bubbleColor = isBot 
+        ? (isWicket 
+            ? const Color(0xFF1E1E2E) // Deep highlight bubble
+            : (isDark ? AppTheme.surfaceDark : Colors.grey[100]))
+        : AppTheme.medicalBlue;
+        
+    final border = isBot 
+        ? Border.all(
+            color: isWicket 
+                ? const Color(0xFFF59E0B) // Google Gold highlight
+                : (isDark ? Colors.white.withOpacity(0.05) : Colors.grey[300]!),
+            width: isWicket ? 2.0 : 1.0,
+          ) 
+        : null;
+
     return Align(
       alignment: isBot ? Alignment.centerLeft : Alignment.centerRight,
       child: Container(
@@ -127,23 +143,46 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         padding: const EdgeInsets.all(16),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
         decoration: BoxDecoration(
-          color: isBot 
-              ? (isDark ? AppTheme.surfaceDark : Colors.grey[100])
-              : AppTheme.medicalBlue,
+          color: bubbleColor,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isBot ? 0 : 16),
             bottomRight: Radius.circular(isBot ? 16 : 0),
           ),
-          border: isBot ? Border.all(color: Colors.white.withOpacity(0.05)) : null,
+          border: border,
         ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: isBot ? (isDark ? Colors.white : Colors.black87) : Colors.white,
-            fontSize: 15,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isBot && isWicket)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.auto_awesome, color: Color(0xFFF59E0B), size: 14),
+                    SizedBox(width: 4),
+                    Text(
+                      "PULSE INTELLIGENCE HIGHLIGHT",
+                      style: TextStyle(
+                        color: Color(0xFFF59E0B),
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            Text(
+              text,
+              style: TextStyle(
+                color: isBot ? (isDark ? Colors.white : Colors.black87) : Colors.white,
+                fontSize: 15,
+              ),
+            ),
+          ],
         ),
       ),
     );
